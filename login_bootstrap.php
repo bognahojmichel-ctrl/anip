@@ -49,10 +49,10 @@
                     class="rounded mx-auto d-block" alt="..." width="70px">
                 <div class="mb-3">
                     <label for="exampleInputEmail1" class="form-label">Veillez saisir votre NPI</label>
-                    <input type="number" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
+                    <input type="number" name="npi" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
                 </div>
                 <div class=" d-md-flex justify-content-md-end mb-3">
-                    <button class="btn  bg-warning text-white" type="button">Valider &gt;</button>
+                    <button class="btn  bg-warning text-white" name="button" type="submit">Valider &gt;</button>
                 </div>
             </form>
         </div>
@@ -65,7 +65,29 @@
 </html>
 
 <?php
+session_start();
 $connex = new PDO ("mysql:host=localhost;dbname=anip","root",""); 
+
+if(isset($_POST["button"])){
+    $npi = $_POST["npi"];
+    $query=$connex->prepare("SELECT * FROM personnes WHERE npi = ?");
+    $query->execute([$npi]);
+    $personne = $query->fetch();
+    if($query->rowCount()>0){
+        $_SESSION["npi"]=$personne["npi"];
+        $_SESSION["nom"]=$personne["nom"];
+        $_SESSION["prenoms"]=$personne["prenoms"];
+        $_SESSION["date_naissance"]=$personne["date_naissance"];
+        $_SESSION["lieu_naissance"]=$personne["lieu_naissance"];
+        $_SESSION["lieu_de_residence"]=$personne["lieu_de_residence"];
+
+        header("location:mon_espace.php");
+    }
+    else{
+        echo "NPI incorrect";
+    }
+}
+
 
 
 
